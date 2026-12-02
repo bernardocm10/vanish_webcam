@@ -22,7 +22,7 @@ The panel has three tabs in its black top bar: **LIVE** (*AO VIVO*), where the a
 | Amber | Capturing the background (step out of the frame), or opening the camera |
 | Red | Vanishing, invisible, or reappearing |
 
-**A · Effect** (*Efeito*) — the active effect. Click it to open the list and pick another, or press `1`–`6`; the active one is marked **■ LIVE** (*ATIVO*). Switching keeps the camera, the virtual webcam, the call microphone, and the background as they are: no restart, no new calibration. With **Goku** selected, a **Hold the gesture** (*Segurar o gesto*) row under it sets how long to hold two fingers on the forehead: **−** and **+** step from 0.1 to 3 seconds, and the time is saved.
+**A · Effect** (*Efeito*) — first a switch, **Effects on** (*Efeitos ligados*): click it to turn the video effects off (**Effects off**, *Efeitos desligados*) and back on. While off, no gesture vanishes you, **VANISH** and **REAPPEAR** are greyed out, and the video goes to the call as the camera sees it, with the chosen background; anyone who had vanished comes back at once. The [memes](memes.md) keep working, and the switch is saved. Below it is the active effect. Click it to open the list and pick another, or press `1`–`6`; the active one is marked **■ LIVE** (*ATIVO*). Switching keeps the camera, the virtual webcam, the call microphone, and the background as they are: no restart, no new calibration. With **Goku** selected, a **Hold the gesture** (*Segurar o gesto*) row under it sets how long to hold two fingers on the forehead: **−** and **+** step from 0.1 to 3 seconds, and the time is saved.
 
 **B · Background** (*Fundo*) — choose what is behind you:
 
@@ -97,7 +97,7 @@ Vanish and reappear do nothing in Goku mode: only the gesture counts there.
 
 ## Saved preferences
 
-The app remembers the last effect, background, webcam, your keyboard shortcuts, and your memes, and starts with them next time. The webcam is remembered by name, so it is found again even if its number changes. `--mode`, `--background-image`, and `--camera` override them for one launch.
+The app remembers the last effect and whether effects are on, the background, webcam, your keyboard shortcuts, and your memes, and starts with them next time. The webcam is remembered by name, so it is found again even if its number changes. `--mode`, `--background-image`, and `--camera` override them for one launch.
 
 | System | Folder |
 | --- | --- |

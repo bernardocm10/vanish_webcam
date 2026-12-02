@@ -66,32 +66,49 @@ class ForeheadPoseTests(unittest.TestCase):
 class HoldTrackerTests(unittest.TestCase):
     def test_fires_once_after_one_second(self):
         tracker = HoldTracker()
-        self.assertFalse(tracker.update(True, 0.0))
+        for now in (0.0, 0.3, 0.6):
+            self.assertFalse(tracker.update(True, now))
         self.assertAlmostEqual(tracker.remaining(0.4), 0.6)
         self.assertTrue(tracker.update(True, 1.0))
         self.assertFalse(tracker.update(True, 2.5))
+
+    def test_a_pose_seen_now_and_then_is_not_held(self):
+        # Two detections a second apart: the time has passed but the pose was barely seen.
+        tracker = HoldTracker(hold_seconds=0.3, grace_seconds=1.5)
+        self.assertFalse(tracker.update(True, 0.0))
+        self.assertFalse(tracker.update(True, 1.0))
+        # Flickering in and out: more misses than the share allows.
+        tracker = HoldTracker(hold_seconds=0.3)
+        for step in range(12):
+            self.assertFalse(tracker.update(step % 2 == 0, step * 0.1))
 
     def test_short_dropout_keeps_countdown_but_broken_pose_restarts_it(self):
         tracker = HoldTracker()
         tracker.update(True, 0.0)
         tracker.update(False, 0.15)
+        tracker.update(True, 0.3)
+        tracker.update(True, 0.6)
         self.assertTrue(tracker.update(True, 1.0))
         tracker = HoldTracker()
         tracker.update(True, 0.0)
         tracker.update(False, 0.5)
         self.assertIsNone(tracker.remaining(0.5))
         self.assertFalse(tracker.update(True, 1.0))
+        tracker.update(True, 1.4)
+        tracker.update(True, 1.7)
         self.assertTrue(tracker.update(True, 2.0))
 
     def test_hand_must_be_lowered_before_next_trigger(self):
         tracker = HoldTracker()
         tracker.update(True, 0.0)
+        tracker.update(True, 0.5)
         self.assertTrue(tracker.update(True, 1.0))
         tracker.update(False, 1.1)
         self.assertFalse(tracker.update(True, 1.2))  # Lowered for less than 0.3s.
         tracker.update(False, 1.3)
         tracker.update(False, 1.7)
         tracker.update(True, 1.8)
+        tracker.update(True, 2.3)
         self.assertTrue(tracker.update(True, 2.85))
 
 

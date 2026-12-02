@@ -24,9 +24,9 @@ OVERSHOOT_SECONDS = 0.18
 OVERSHOOT = 1.1
 # The picture fits inside this share of the frame's width and height.
 BOX = 0.65
-HOLD_SECONDS = 0.25
-# Two frames in the prototype: joined hands are hard to hold still for the tracker.
-PRAYER_HOLD_SECONDS = 0.1
+HOLD_SECONDS = 0.4
+# Shorter: joined hands are hard to hold still for the tracker.
+PRAYER_HOLD_SECONDS = 0.25
 DETECT_INTERVAL = 0.1
 # Meme gestures close to an effect's own trigger: both could fire at once.
 CONFLICTS: dict[str, tuple[str, ...]] = {"prayer": ("naruto", "itachi"), "hands_behind_head": ("ash",)}

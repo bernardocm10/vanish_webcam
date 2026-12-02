@@ -149,7 +149,8 @@ class AshModeTests(unittest.TestCase):
         frame, mask, background = person()
         segment = Mock(return_value=mask)
         mode = AshMode(segment)
-        mode.on_detection(True, 0.6)
+        mode.on_detection(True, 0.5)
+        mode.on_detection(True, 0.75)
         mode.on_detection(True, 1.0)
         self.assertEqual(mode.phase, "vanishing")
         for now in (1.0, 1.5, 2.5, 3.5):

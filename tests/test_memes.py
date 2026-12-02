@@ -9,8 +9,8 @@ from PIL import Image
 
 from vanishcam.memes import SHOW_SECONDS, MemeGesture, MemeLayer, Memes, scale_at
 
-# The thumbs up held from 0 s fires at the 0.3 s detection (0.25 s hold).
-FIRED = 0.3
+# The thumbs up held from 0 s fires at the 0.4 s detection (0.4 s hold).
+FIRED = 0.4
 
 
 class MemeLayerTests(unittest.TestCase):
@@ -22,8 +22,8 @@ class MemeLayerTests(unittest.TestCase):
         self.frame = np.zeros((480, 640, 3), np.uint8)
 
     def fire(self, layer, start=0.0, memes=None):
-        for now in (start, start + 0.1, start + 0.2, start + 0.3):
-            layer.on_detection("thumbs_up", now, memes or self.memes)
+        for step in range(5):
+            layer.on_detection("thumbs_up", start + step * 0.1, memes or self.memes)
 
     def white(self, image):
         spots = np.argwhere(image.max(axis=2) > 200)

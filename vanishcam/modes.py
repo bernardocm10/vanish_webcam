@@ -138,13 +138,21 @@ class Mode:
         raise NotImplementedError
 
 
+# The V must be seen for a moment: a single frame is often a hand passing by.
+V_SIGN_HOLD_SECONDS = 0.3
+
+
 class VSignMode(Mode):
     """Effects triggered by index and middle fingers apart in a V."""
 
+    def __init__(self, segment: Segment, sound=None):
+        super().__init__(segment, sound)
+        self.hold = HoldTracker(hold_seconds=V_SIGN_HOLD_SECONDS)
+
     def on_detection(self, result, now: float) -> None:
         name, score = result
-        # Start at the first reliable recognition of the V.
-        if self.phase == "ready" and name == "Victory" and score >= 0.62:
+        # After R the hand must come down before vanishing again.
+        if self.hold.update(name == "Victory" and score >= 0.62, now) and self.phase == "ready":
             self.vanish(now)
 
 
@@ -307,7 +315,7 @@ class NarutoMode(Mode):
         self.mask: np.ndarray | None = None
         self.anchor: tuple[int, int, int] | None = None
         self.vanished_frame: np.ndarray | None = None
-        self.hold = HoldTracker(hold_seconds=NARUTO_HOLD_SECONDS, grace_seconds=0.3)
+        self.hold = HoldTracker(hold_seconds=NARUTO_HOLD_SECONDS, grace_seconds=0.2)
 
     def on_detection(self, joined, now: float) -> None:
         # After R the hands must separate before vanishing again.
@@ -465,7 +473,7 @@ class ItachiMode(Mode):
 
     def __init__(self, segment: Segment, sound=None):
         super().__init__(segment, sound)
-        self.hold = HoldTracker(hold_seconds=ITACHI_HOLD_SECONDS, grace_seconds=0.3)
+        self.hold = HoldTracker(hold_seconds=ITACHI_HOLD_SECONDS, grace_seconds=0.2)
         self.flock: CrowFlock | None = None
         self.tint = BloodTint()
         self.vanished_frame: np.ndarray | None = None
@@ -499,7 +507,7 @@ class ItachiMode(Mode):
 
     def reset(self) -> None:
         super().reappear()
-        self.hold = HoldTracker(hold_seconds=ITACHI_HOLD_SECONDS, grace_seconds=0.3)
+        self.hold = HoldTracker(hold_seconds=ITACHI_HOLD_SECONDS, grace_seconds=0.2)
         self.flock = None
         self.vanished_frame = None
 

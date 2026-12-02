@@ -223,9 +223,11 @@ def run_camera(args: argparse.Namespace, resources: ExitStack, mode_name: str | 
     memes = saved.memes
     quick_start = saved.quick_start
     goku_hold = saved.goku_hold
+    effects_enabled = saved.effects_enabled
 
     def current_settings(mode: str | None = None) -> Settings:
-        return Settings(mode or effect.name, chosen, camera_name(), detached, shortcuts, memes, quick_start, goku_hold)
+        return Settings(mode or effect.name, chosen, camera_name(), detached, shortcuts, memes, quick_start, goku_hold,
+                        effects_enabled)
 
     def save_settings(mode: str | None = None) -> None:
         """Every preference at once: saving one must not drop the others."""
@@ -445,7 +447,7 @@ def run_camera(args: argparse.Namespace, resources: ExitStack, mode_name: str | 
         save_settings()
 
     def handle(action: tuple, now: float) -> None:
-        nonlocal gallery, cameras, shortcuts, memes, quick_start, skip_capture, goku_hold
+        nonlocal gallery, cameras, shortcuts, memes, quick_start, skip_capture, goku_hold, effects_enabled
         kind = action[0]
         running = state.phase == "running"
         if kind == "mode":
@@ -479,9 +481,14 @@ def run_camera(args: argparse.Namespace, resources: ExitStack, mode_name: str | 
             goku_hold = valid_hold(action[1])
             effect.mode.configure(current_settings())
             save_settings()
-        elif kind == "reappear" and running and effect.mode.manual_keys:
+        elif kind == "effects_enabled":
+            effects_enabled = bool(action[1])
+            if not effects_enabled:
+                effect.mode.reset()  # Whoever had vanished is back, and stays.
+            save_settings()
+        elif kind == "reappear" and running and effects_enabled and effect.mode.manual_keys:
             effect.mode.reappear()
-        elif kind == "vanish" and running and effect.mode.manual_keys:
+        elif kind == "vanish" and running and effects_enabled and effect.mode.manual_keys:
             effect.mode.vanish(now)
         elif kind == "fullscreen":
             state.fullscreen = not state.fullscreen
@@ -617,20 +624,22 @@ def run_camera(args: argparse.Namespace, resources: ExitStack, mode_name: str | 
                     display = frame
 
                 else:
+                    # Effects off: no gesture is looked for and the video goes out as it is.
                     if (
-                        mode.detecting
+                        effects_enabled
+                        and mode.detecting
                         and now - state.last_gesture_check >= mode.detect_interval
                         and not effect.detector.busy
                     ):
                         state.last_gesture_check = now
                         effect.detector.submit(mode.detection_image(camera_frame), elapsed_ms)
                     detected = effect.detector.take_result()
-                    if detected is not None and mode.detecting:
+                    if detected is not None and effects_enabled and mode.detecting:
                         mode.on_detection(detected[0], now)
                         if args.gesture_debug and now - last_gesture_report >= 1.0:
                             print(f"[Gesture] {detector_status(effect.recognizer, detected[0])}")
                             last_gesture_report = now
-                    display = mode.render(FrameInfo(frame, background, now, elapsed_ms))
+                    display = mode.render(FrameInfo(frame, background, now, elapsed_ms)) if effects_enabled else frame
                     if meme_detector is not None:
                         try:
                             if now - state.last_meme_check >= MEME_INTERVAL and not meme_detector.busy:
@@ -694,7 +703,7 @@ def run_camera(args: argparse.Namespace, resources: ExitStack, mode_name: str | 
                 camera_state=camera_state(camera),
                 can_adjust=platform.system() == "Windows", detached=detached, shortcuts=shortcuts, memes=memes,
                 calibrating=state.phase == "calibrating" and background_source is None, quick_start=quick_start,
-                goku_hold=goku_hold,
+                goku_hold=goku_hold, effects_enabled=effects_enabled,
             ), display)
 
             # The full code: masking it to 8 bits would turn other keys into letters (End into W).

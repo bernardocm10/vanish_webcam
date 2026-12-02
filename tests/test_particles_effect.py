@@ -122,8 +122,9 @@ class ParticlesModeTests(unittest.TestCase):
         mode = ParticlesMode(Mock())
         mode.on_detection(True, 1.0)
         mode.on_detection(True, 1.2)
+        mode.on_detection(True, 1.4)
         self.assertEqual(mode.phase, "ready")
-        mode.on_detection(True, 1.45)
+        mode.on_detection(True, 1.55)
         self.assertEqual(mode.phase, "vanishing")
         mode.reappear()
         mode.on_detection(True, 1.6)
@@ -132,6 +133,7 @@ class ParticlesModeTests(unittest.TestCase):
         mode.on_detection(False, 2.6)
         mode.on_detection(False, 3.0)
         mode.on_detection(True, 3.1)
+        mode.on_detection(True, 3.3)
         mode.on_detection(True, 3.6)
         self.assertEqual(mode.phase, "vanishing")
 
@@ -148,7 +150,8 @@ class ParticlesModeTests(unittest.TestCase):
         mask[10:60, 30:50] = 1.0
         segment = Mock(return_value=mask)
         mode = ParticlesMode(segment)
-        mode.on_detection(True, 0.6)
+        mode.on_detection(True, 0.5)
+        mode.on_detection(True, 0.75)
         mode.on_detection(True, 1.0)
         self.assertEqual(mode.phase, "vanishing")
         for now in (1.0, 1.5, 2.0, 2.5):

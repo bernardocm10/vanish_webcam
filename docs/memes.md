@@ -20,7 +20,7 @@ VanishCam comes with **no pictures**: every gesture starts empty, so you choose 
 
 ## The gestures
 
-Hold the gesture for a moment, about a quarter of a second. To show the same meme again, lower your hands first and make the gesture again: holding it does not repeat it. While a meme is on screen, other gestures do nothing.
+Hold the gesture for a moment, under half a second (a quarter of a second for the prayer, since joined hands are hard for the tracker to hold). To show the same meme again, lower your hands first and make the gesture again: holding it does not repeat it. While a meme is on screen, other gestures do nothing.
 
 | Gesture | How to make it |
 | --- | --- |

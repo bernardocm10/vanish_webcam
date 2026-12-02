@@ -163,10 +163,10 @@ class VirtualCameraTests(unittest.TestCase):
 
 
 class VideoLoopTests(unittest.TestCase):
-    def run_mock_video(self, send_error=None, gesture=("No_Hand", 0.0)):
+    def run_mock_video(self, send_error=None, gesture=("No_Hand", 0.0), times=(0, 4.1, 4.3, 5.0, 8.2)):
         capture = Mock()
-        frames = [np.full((24, 40, 3), color, np.uint8) for color in (10, 40, 80, 120, 160)]
-        read, clock = video_clock(frames, (0, 4.1, 4.3, 5.0, 8.2))
+        frames = [np.full((24, 40, 3), 10 + 30 * index, np.uint8) for index in range(len(times))]
+        read, clock = video_clock(frames, times)
         capture.read.side_effect = read
         segmenter, recognizer = Mock(), Mock()
         camera = Mock(width=40, height=24)
@@ -186,7 +186,9 @@ class VideoLoopTests(unittest.TestCase):
             mocks.enter_context(patch.object(app.cv2, "resizeWindow"))
             destroy = mocks.enter_context(patch.object(app.cv2, "destroyAllWindows"))
             displayed = panel.frames
-            keys = (0, 0, ord("v") if gesture[0] != "Victory" else 0, 0, ord("q"))
+            keys = [0] * (len(times) - 1) + [ord("q")]
+            if gesture[0] != "Victory":
+                keys[2] = ord("v")
             mocks.enter_context(patch.object(app.cv2, "waitKeyEx", side_effect=keys))
             mocks.enter_context(patch.object(app.cv2, "putText", side_effect=AssertionError("No text may be drawn over the video")))
             mocks.enter_context(patch("builtins.print"))
@@ -250,11 +252,16 @@ class VideoLoopTests(unittest.TestCase):
         np.testing.assert_array_equal(displayed[4], frames[1])  # Gone: background only.
 
     def test_first_gesture_starts_dissolve_in_preview_and_virtual_output(self):
-        frames, camera, displayed = self.run_mock_video(gesture=("Victory", 0.9))
-        np.testing.assert_array_equal(camera.send.call_args_list[2].args[0], displayed[2])
-        self.assertTrue(np.any(displayed[3] != frames[3]))  # Animation running.
-        self.assertTrue(np.any(displayed[3] != frames[1]))  # Not gone yet.
-        np.testing.assert_array_equal(displayed[4], frames[1])  # Animation finished.
+        # V seen from 4.3, the first detection after the calibration: held for three, it starts at 4.62.
+        frames, camera, displayed = self.run_mock_video(
+            gesture=("Victory", 0.9), times=(0, 4.1, 4.3, 4.45, 4.62, 5.0, 8.4),
+        )
+        np.testing.assert_array_equal(camera.send.call_args_list[5].args[0], displayed[5])
+        np.testing.assert_array_equal(displayed[2], frames[2])  # Still holding the V.
+        np.testing.assert_array_equal(displayed[3], frames[3])
+        self.assertTrue(np.any(displayed[5] != frames[5]))  # Animation running.
+        self.assertTrue(np.any(displayed[5] != frames[1]))  # Not gone yet.
+        np.testing.assert_array_equal(displayed[6], frames[1])  # Animation finished.
 
     def test_all_devices_close_on_send_error(self):
         self.run_mock_video(send_error=RuntimeError("send failed"))
@@ -465,9 +472,9 @@ class MemeLoopTests(unittest.TestCase):
 
     def test_meme_never_changes_the_effect_frame(self):
         # Naruto vanishes with V at the second frame and keeps its frozen frame; a meme pops up
-        # from 3 s and is gone by 6.5 s: the frame after it is the frame before it.
+        # at 3.5 s and is gone by 7 s: the frame after it is the frame before it.
         memes = Memes().with_gesture("thumbs_up", image=self.white_png, on=True)
-        results = [None] * 24 + ["thumbs_up"] * 4 + [None] * 32
+        results = [None] * 24 + ["thumbs_up"] * 5 + [None] * 35
         keys = [0, ord("v")] + [0] * (len(results) - 2)
         _, sent = self.run_memes(memes, results, mode="naruto", keys=keys)  # Sent: one per frame.
         before, during, after = sent[22], sent[36], sent[-1]

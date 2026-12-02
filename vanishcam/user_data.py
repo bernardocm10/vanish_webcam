@@ -45,6 +45,7 @@ class Settings:
     memes: Memes = field(default_factory=Memes)
     quick_start: bool = False  # Start without capturing the room.
     goku_hold: float = GOKU_HOLD_SECONDS  # How long Goku's gesture is held to vanish or come back.
+    effects_enabled: bool = True  # Off: no gesture vanishes you; the memes still work.
 
 
 class UserData:
@@ -76,8 +77,9 @@ class UserData:
         memes = Memes.from_json(data.get("memes"), self.root)
         quick_start = data.get("quick_start") is True
         goku_hold = valid_hold(data.get("goku_hold")) or GOKU_HOLD_SECONDS
+        effects_enabled = data.get("effects_enabled") is not False
         return Settings(mode, Path(background) if background else None, camera, detached, shortcuts, memes,
-                        quick_start, goku_hold)
+                        quick_start, goku_hold, effects_enabled)
 
     def save(self, settings: Settings) -> None:
         data = {
@@ -89,6 +91,7 @@ class UserData:
             "memes": settings.memes.to_json(self.root),
             "quick_start": settings.quick_start,
             "goku_hold": settings.goku_hold,
+            "effects_enabled": settings.effects_enabled,
         }
         try:
             self.root.mkdir(parents=True, exist_ok=True)
