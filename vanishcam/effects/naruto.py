@@ -12,7 +12,7 @@ from ..paths import ASSETS_DIR
 
 EFFECT_SECONDS = 1.45
 # The hands must stay joined for a moment: bringing them together passes through similar poses.
-HOLD_SECONDS = 0.2
+HOLD_SECONDS = 0.35
 LOG_PATH = ASSETS_DIR / "substitution_log.png"
 
 

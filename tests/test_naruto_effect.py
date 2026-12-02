@@ -38,12 +38,13 @@ class JoinedHandsTests(unittest.TestCase):
         mode.on_detection(False, 1.0)
         mode.on_detection(True, 1.1)
         mode.on_detection(True, 1.2)
-        self.assertEqual(mode.phase, "ready")  # Hands just joined: nothing yet.
         mode.on_detection(True, 1.35)
-        self.assertEqual(mode.phase, "vanishing")
-        self.assertEqual(mode.started, 1.35)
+        self.assertEqual(mode.phase, "ready")  # Hands just joined: nothing yet.
         mode.on_detection(True, 1.5)
-        self.assertEqual(mode.started, 1.35)
+        self.assertEqual(mode.phase, "vanishing")
+        self.assertEqual(mode.started, 1.5)
+        mode.on_detection(True, 1.6)
+        self.assertEqual(mode.started, 1.5)
         sound.play.assert_called_once()
 
     def test_hands_passing_through_the_pose_do_not_trigger(self):
@@ -54,22 +55,30 @@ class JoinedHandsTests(unittest.TestCase):
 
     def test_one_missed_detection_does_not_cancel_the_gesture(self):
         mode = NarutoMode(segment=lambda frame, timestamp: None, sound=Mock())
-        for now, joined in ((1.0, True), (1.08, False), (1.16, True), (1.24, True)):
+        for now, joined in ((1.0, True), (1.08, False), (1.16, True), (1.24, True), (1.32, True), (1.4, True)):
             mode.on_detection(joined, now)
         self.assertEqual(mode.phase, "vanishing")
+
+    def test_a_seal_seen_in_scattered_frames_does_not_trigger(self):
+        mode = NarutoMode(segment=lambda frame, timestamp: None, sound=Mock())
+        for step in range(15):
+            mode.on_detection(step % 3 == 0, 1.0 + step * 0.08)
+        self.assertEqual(mode.phase, "ready")
 
     def test_hands_must_separate_before_vanishing_again(self):
         mode = NarutoMode(segment=lambda frame, timestamp: None, sound=Mock())
         mode.on_detection(True, 1.0)
-        mode.on_detection(True, 1.3)
-        mode.reappear()
+        mode.on_detection(True, 1.2)
         mode.on_detection(True, 1.4)
+        mode.reappear()
+        mode.on_detection(True, 1.5)
         mode.on_detection(True, 2.0)
         self.assertEqual(mode.phase, "ready")
         mode.on_detection(False, 2.1)
         mode.on_detection(False, 2.5)
         mode.on_detection(True, 2.6)
-        mode.on_detection(True, 2.9)
+        mode.on_detection(True, 2.8)
+        mode.on_detection(True, 2.95)
         self.assertEqual(mode.phase, "vanishing")
 
     @staticmethod
@@ -257,10 +266,10 @@ class EffectTests(unittest.TestCase):
 
 class NarutoVideoLoopTests(unittest.TestCase):
     def test_effect_is_sent_to_preview_and_virtual_camera(self):
-        frames = [np.full((80, 120, 3), v, np.uint8) for v in (10, 40, 80, 120, 160, 200)]
+        frames = [np.full((80, 120, 3), v, np.uint8) for v in (10, 40, 80, 120, 160, 200, 230)]
         capture = Mock()
-        # Hands joined from 4.3: the effect starts only after the hold, at 4.6.
-        read, clock = video_clock(frames, (0, 4.1, 4.3, 4.6, 4.8, 6.3))
+        # Hands joined from 4.3: the effect starts only after the hold, at the third detection, 4.7.
+        read, clock = video_clock(frames, (0, 4.1, 4.3, 4.5, 4.7, 4.9, 6.4))
         capture.read.side_effect = read
         segmenter, recognizer = Mock(), Mock()
         recognizer.recognize_joined_hands.return_value = True
@@ -281,18 +290,19 @@ class NarutoVideoLoopTests(unittest.TestCase):
             mocks.enter_context(patch.object(app.cv2, "resizeWindow"))
             mocks.enter_context(patch.object(app.cv2, "destroyAllWindows"))
             preview = panel.frames
-            mocks.enter_context(patch.object(app.cv2, "waitKeyEx", side_effect=(0, 0, 0, 0, 0, ord("q"))))
+            mocks.enter_context(patch.object(app.cv2, "waitKeyEx", side_effect=(0, 0, 0, 0, 0, 0, ord("q"))))
             mocks.enter_context(patch.object(app.cv2, "putText", side_effect=AssertionError("No text may be drawn over the video")))
             mocks.enter_context(patch("builtins.print"))
             self.assertEqual(app.run(), 0)
-        self.assertEqual(len(preview), 6)
+        self.assertEqual(len(preview), 7)
         for sent, shown in zip(virtual.send.call_args_list, preview):
             np.testing.assert_array_equal(sent.args[0], shown)
         np.testing.assert_array_equal(preview[2], frames[2])  # Still holding.
-        self.assertTrue(np.any(preview[3] != frames[3]))
+        np.testing.assert_array_equal(preview[3], frames[3])
         self.assertTrue(np.any(preview[4] != frames[4]))
-        self.assertTrue(np.any(preview[5] != frames[1]))  # The log stays.
-        self.assertEqual(recognizer.recognize_joined_hands.call_count, 2)  # Start and confirmation of the hold.
+        self.assertTrue(np.any(preview[5] != frames[5]))
+        self.assertTrue(np.any(preview[6] != frames[1]))  # The log stays.
+        self.assertEqual(recognizer.recognize_joined_hands.call_count, 3)  # Held for three detections.
         sound.play.assert_called_once()
         sound.close.assert_called_once()
 

@@ -2,17 +2,17 @@
 
 [← Documentation](README.md)
 
-Pick an effect in the panel, then make its gesture in front of the camera. You can also click **VANISH** to vanish and **REAPPEAR** to reappear without the gesture (except in Goku; in Itachi, **REAPPEAR** plays the crows' return). With [keyboard shortcuts](control-panel.md#keyboard-shortcuts) on, their keys do the same.
+Pick an effect in the panel, then make its gesture in front of the camera. You can also click **VANISH** to vanish and **REAPPEAR** to reappear without the gesture (except in Goku; in Itachi, **REAPPEAR** plays the crows' return). With [keyboard shortcuts](control-panel.md#keyboard-shortcuts) on, their keys do the same. To use only the [memes](memes.md), turn the effects off with the **Effects on** switch above the effect.
 
 ## 1 · Normal
 
 **Gesture:** raise your index and middle fingers in a V sign.
 
-You dissolve into the background. The effect starts as soon as the gesture is recognized and lasts about 3.6 seconds. Click **REAPPEAR** to come back.
+Hold the V for a moment (about a third of a second): a V seen in a single frame, such as a hand passing by, does not count. You dissolve into the background; the effect lasts about 3.6 seconds. Click **REAPPEAR** to come back. After that, lower your hand before making the V again.
 
 ## 2 · Naruto
 
-**Gesture:** either of these, held for a moment (a fifth of a second), with both hands visible:
+**Gesture:** either of these, held for a moment (about a third of a second), with both hands visible:
 
 - **Palms together:** press your palms together in front of the webcam, fingers pointing up and side by side.
 - **Hands clasped:** interlace your fingers, or clasp one hand with the other, so that each hand's fingertips wrap around to the other hand's knuckles.
@@ -39,7 +39,7 @@ Comic-style vertical speed lines run across your silhouette just before you tele
 
 ## 4 · Particles
 
-**Gesture:** a salute. Put your hand flat on your brow or forehead, the four fingers straight and together, and hold for a moment (under half a second).
+**Gesture:** a salute. Put your hand flat on your brow or forehead, the four fingers straight and together, and hold for a moment (half a second).
 
 Fingers spread apart, bent, or with the ring and pinky folded (the Goku pose) do not count. After reappearing, lower your hand before saluting again.
 
@@ -47,7 +47,7 @@ Your silhouette breaks into small colored fragments that drift sideways as if ca
 
 ## 5 · Ash
 
-**Gesture:** hands up. Raise both hands beside your head, open with the fingers pointing up, above your chin, one on each side of your face, and hold for a moment (under half a second).
+**Gesture:** hands up. Raise both hands beside your head, open with the fingers pointing up, above your chin, one on each side of your face, and hold for a moment (half a second).
 
 One raised hand, fists, or hands in front of your face do not count. After reappearing, lower your hands before raising them again.
 
@@ -55,7 +55,7 @@ You freeze into a statue of grey ash, the ash spreading from your head down whil
 
 ## 6 · Itachi
 
-**Gesture:** touch your hands together in front of your chest, below your chin and under your face, with both hands visible. Palms pressed together or fingertips touching both count; hands only close to each other do not.
+**Gesture:** touch your hands together in front of your chest, below your chin and under your face, with both hands visible, and hold for a moment (about a third of a second). Palms pressed together or fingertips touching both count; hands only close to each other do not.
 
 Your silhouette splits into about 80 pieces, one per crow. Ink cracks open around each piece just before it goes; then it tears off, turns dark, and shrinks into its crow as the crow takes flight. The shoulders and arms go first, then the head, and a neck and torso core last. The crows fly away in curves, a few big ones crossing in front of the camera, with feathers drifting. The room turns to translucent red ink, and the Sharingan eyes show at the top of the frame for a moment. The red room stays while you are invisible. The effect lasts about 4 seconds.
 
@@ -64,6 +64,10 @@ Your silhouette splits into about 80 pieces, one per crow. Ink cracks open aroun
 - When the hands overlap, the tracker may see only one: a few times a second the middle of the frame is searched again from scratch. `--gesture-debug` shows how many hands it sees.
 - Silent: no sound plays.
 - Uses `face_landmarker.task` to find your chin and `hand_landmarker.task` to track both hands.
+
+## Why a gesture must be held
+
+The hand tracker sometimes sees a pose for a frame or two that you are not making, for example while your hand moves past your face. So every gesture, the memes' too, counts only after it is seen in at least three detections in a row over its hold time, with no more than about one in four missed in between. A pose that flickers in and out never fires.
 
 ## How the effects are drawn
 

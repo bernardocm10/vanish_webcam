@@ -11,7 +11,7 @@ from .goku import face_reference, segment_distance
 
 EFFECT_SECONDS = 2.1
 # The salute must be held for a moment: a hand passing in front of the forehead is not enough.
-SALUTE_HOLD_SECONDS = 0.4
+SALUTE_HOLD_SECONDS = 0.5
 # Face Mesh: outer ends of the eyebrows, towards the temples.
 BROW_LEFT = 70
 BROW_RIGHT = 300

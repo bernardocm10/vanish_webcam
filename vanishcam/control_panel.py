@@ -124,6 +124,7 @@ class PanelView:
     calibrating: bool = False  # Capturing the room: NEW BACKGROUND becomes SKIP.
     quick_start: bool = False  # Start without capturing the room (SETTINGS tab).
     goku_hold: float = GOKU_HOLD_SECONDS  # How long Goku's gesture is held (SETTINGS tab).
+    effects_enabled: bool = True  # The switch above the effect selector.
 
     @property
     def camera_name(self) -> str:
@@ -220,6 +221,8 @@ class Layout:
 SWITCH_BLOCK = CAMERA_HEIGHT + 14 + 16
 # Goku's hold time, under the effect selector while Goku is the effect.
 GOKU_ROW = CAMERA_HEIGHT + 8
+# The effects switch, above the effect selector.
+EFFECTS_SWITCH = CAMERA_HEIGHT + 10
 
 
 def settings_bottom(top: float) -> float:
@@ -232,7 +235,7 @@ def layout(view: PanelView) -> Layout:
     effect = HEADER + SECTION
     # Goku's hold time sits under the selector and pushes the rest down.
     extra = GOKU_ROW if view.mode == "goku" else 0
-    gallery = effect + SELECT_HEIGHT + extra + SECTION
+    gallery = effect + EFFECTS_SWITCH + SELECT_HEIGHT + extra + SECTION
     camera = gallery + gallery_height(view) + SECTION
     # Selector, the status line under it, then reopen and settings.
     controls = camera + CAMERA_HEIGHT + 24 + KEY_HEIGHT + SECTION
@@ -450,9 +453,18 @@ class PanelRenderer:
             self._memes(view, spots, canvas, text, rect, line, fit, hovered, clickable, section, hatch)
             return self._finish(canvas, height, regions)
 
-        # A · Effect: the active one; the others in its menu.
+        # A · Effect: the switch, then the active one; the others in its menu.
         y = spots.effect
         section(y - 16, "A", t("panel.effect"))
+        switch = (PAD, y, WIDTH - PAD, y + CAMERA_HEIGHT)
+        over = hovered(switch)
+        rect(switch, fill=HOVER if over else KEY, outline=INK if over else KEY_EDGE)
+        lamp = GREEN if view.effects_enabled else RULE
+        rect((PAD + 12, y + CAMERA_HEIGHT / 2 - 4, PAD + 20, y + CAMERA_HEIGHT / 2 + 4), fill=lamp)
+        text((PAD + 30, y + CAMERA_HEIGHT / 2), t("panel.effects_on" if view.effects_enabled else "panel.effects_off"),
+             15, INK, "title", "lm")
+        clickable(switch, ("effects_enabled", not view.effects_enabled))
+        y += EFFECTS_SWITCH
         effect_box = (PAD, y, WIDTH - PAD, y + SELECT_HEIGHT)
         number, card = next((n, c) for n, c in enumerate(MODE_CARDS, start=1) if c.key == view.mode)
         selector(effect_box, "mode")
@@ -550,8 +562,8 @@ class PanelRenderer:
         y = spots.controls
         section(y - 16, "D", t("panel.controls"))
         buttons = (
-            (t("panel.vanish"), key_legend(view, "vanish"), ("vanish",), view.manual_keys),
-            (t("panel.reappear"), key_legend(view, "reappear"), ("reappear",), view.manual_keys),
+            (t("panel.vanish"), key_legend(view, "vanish"), ("vanish",), view.manual_keys and view.effects_enabled),
+            (t("panel.reappear"), key_legend(view, "reappear"), ("reappear",), view.manual_keys and view.effects_enabled),
             # While the room is being captured, the same key skips the capture.
             (t("panel.skip"), "", ("skip_calibration",), True) if view.calibrating else
             (t("panel.recapture"), key_legend(view, "recapture"), ("recapture",), view.can_recapture),
@@ -657,7 +669,7 @@ class PanelRenderer:
             usable = memes.enabled and gesture.image is not None
             text((PAD + MEME_THUMB[0] + 12, y + 15), t(f"meme.{name}").upper(), 11, INK if usable else GREY,
                  "mono-bold", "lm", spacing=0.6)
-            if view.mode in CONFLICTS.get(name, ()):
+            if view.effects_enabled and view.mode in CONFLICTS.get(name, ()):
                 note, color = t("panel.meme_conflict", effect=t(f"mode.{view.mode}.title")), AMBER
             else:
                 note, color = t("panel.change_image" if gesture.image is not None else "panel.choose_image"), GREY
@@ -802,9 +814,9 @@ class ControlPanel:
     Actions are tuples: ("mode", key), ("background", Path | None), ("remove", Path),
     ("import", Path), ("error", text), ("vanish",), ("reappear",), ("recapture",),
     ("fullscreen",), ("camera", index), ("reopen_camera",), ("camera_settings",), ("detach",),
-    ("cameras",) when the camera menu opens, to list the webcams again, and from the SETTINGS
-    tab ("shortcuts_enabled", bool) and ("reset_shortcuts",), and from the MEMES tab
-    ("memes_enabled", bool), ("meme_on", gesture, bool) and ("meme_import", gesture, Path).
+    ("effects_enabled", bool), ("cameras",) when the camera menu opens, to list the webcams again,
+    and from the SETTINGS tab ("shortcuts_enabled", bool) and ("reset_shortcuts",), and from the
+    MEMES tab ("memes_enabled", bool), ("meme_on", gesture, bool) and ("meme_import", gesture, Path).
     """
 
     def __init__(self, title: str = PANEL_TITLE, renderer: PanelRenderer | None = None):

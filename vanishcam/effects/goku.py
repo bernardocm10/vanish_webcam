@@ -104,14 +104,22 @@ def forehead_fingers_pose(hand_landmarks, face, width: int, height: int) -> bool
 
 @dataclass
 class HoldTracker:
-    """Fire once after a pose is held; tolerate brief dropouts, then require a release."""
+    """Fire once after a pose is held; tolerate brief dropouts, then require a release.
+
+    A pose seen in a frame or two is often the tracker's mistake, not the person: it only
+    counts after min_hits detections that are most (min_share) of those since it started.
+    """
 
     hold_seconds: float = HOLD_SECONDS
     grace_seconds: float = 0.25
     release_seconds: float = 0.3
+    min_hits: int = 3
+    min_share: float = 0.75
     started: float | None = None
     last_seen: float = float("-inf")
     armed: bool = True
+    hits: int = 0
+    misses: int = 0
 
     def update(self, active: bool, now: float) -> bool:
         if active:
@@ -119,16 +127,20 @@ class HoldTracker:
             if not self.armed:
                 return False
             if self.started is None:
-                self.started = now
-            if now - self.started >= self.hold_seconds:
+                self.started, self.hits, self.misses = now, 0, 0
+            self.hits += 1
+            if (now - self.started >= self.hold_seconds and self.hits >= self.min_hits
+                    and self.hits >= self.min_share * (self.hits + self.misses)):
                 self.started = None
                 self.armed = False
                 return True
             return False
         if not self.armed:
             self.armed = now - self.last_seen >= self.release_seconds
-        elif self.started is not None and now - self.last_seen > self.grace_seconds:
-            self.started = None
+        elif self.started is not None:
+            self.misses += 1
+            if now - self.last_seen > self.grace_seconds:
+                self.started = None
         return False
 
     def remaining(self, now: float) -> float | None:

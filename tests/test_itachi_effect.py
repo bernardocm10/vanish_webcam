@@ -223,12 +223,12 @@ class ItachiModeTests(unittest.TestCase):
         return self.mode.render(info)
 
     def vanish(self):
-        self.mode.on_detection(True, 0.0)
-        self.mode.on_detection(True, 0.25)
+        for now in (0.0, 0.2, 0.4):
+            self.mode.on_detection(True, now)
         self.assertEqual(self.mode.phase, "vanishing")
-        for now in (0.25, 1.0, 2.0, 3.0):
+        for now in (0.4, 1.0, 2.0, 3.0):
             self.frame(now)
-        gone = self.frame(0.25 + EFFECT_SECONDS)
+        gone = self.frame(0.4 + EFFECT_SECONDS)
         self.assertEqual(self.mode.phase, "vanished")
         return gone
 
@@ -255,8 +255,8 @@ class ItachiModeTests(unittest.TestCase):
         self.vanish()
         self.mode.on_detection(False, 5.0)
         self.mode.on_detection(False, 5.4)
-        self.mode.on_detection(True, 5.5)
-        self.mode.on_detection(True, 5.75)
+        for now in (5.5, 5.7, 5.9):
+            self.mode.on_detection(True, now)
         self.assertEqual(self.mode.phase, "appearing")
         # The person back in the frame is captured again, at a new place.
         moved = np.roll(self.person, 30, axis=1)

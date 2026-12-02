@@ -19,7 +19,7 @@ CRUMBLE_SECONDS = 1.2
 EFFECT_SECONDS = 3.8
 DUST_PUFFS = 90
 # Both hands up must be held for a moment: raising them to stretch passes through the pose.
-HANDS_UP_HOLD_SECONDS = 0.4
+HANDS_UP_HOLD_SECONDS = 0.5
 # Face Mesh: the chin; hands up means both palms above it.
 CHIN = 152
 

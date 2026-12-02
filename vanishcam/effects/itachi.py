@@ -28,7 +28,7 @@ CROW_COUNT = 78
 FIRST_CROW_SECONDS = 0.14
 LAST_CROW_SECONDS = 2.82
 # Hands together at the chest for a moment: clapping passes through the pose.
-HOLD_SECONDS = 0.2
+HOLD_SECONDS = 0.35
 # A piece of body darkens this long before it tears off...
 CRACK_SECONDS = 0.30
 # ...crumbles from the edges inwards over this...

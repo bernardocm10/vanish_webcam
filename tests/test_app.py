@@ -125,14 +125,31 @@ class VictoryGestureTests(unittest.TestCase):
             self.assertEqual(recognize_gesture(recognizer, None, 1000)[0], expected)
 
 
-class ImmediateAnimationTests(unittest.TestCase):
+class VSignHoldTests(unittest.TestCase):
     def setUp(self):
         self.mode = NormalMode(segment=lambda frame, timestamp: None)
 
-    def test_first_recognized_v_starts_animation_immediately(self):
+    def test_v_held_for_a_moment_starts_animation(self):
         self.mode.on_detection(("Victory", 0.9), 12.5)
+        self.mode.on_detection(("Victory", 0.9), 12.64)
+        self.assertEqual(self.mode.phase, "ready")  # One or two frames may be a hand passing by.
+        self.mode.on_detection(("Victory", 0.9), 12.82)
         self.assertEqual(self.mode.phase, "vanishing")
-        self.assertEqual(self.mode.started, 12.5)
+        self.assertEqual(self.mode.started, 12.82)
+
+    def test_a_v_in_scattered_frames_does_not_vanish(self):
+        for step in range(10):
+            result = ("Victory", 0.9) if step % 2 == 0 else ("Hand_Detected", 0.0)
+            self.mode.on_detection(result, 12.5 + step * 0.14)
+        self.assertEqual(self.mode.phase, "ready")
+
+    def test_after_r_the_hand_must_come_down_first(self):
+        for now in (12.5, 12.64, 12.82):
+            self.mode.on_detection(("Victory", 0.9), now)
+        self.mode.reappear()
+        for now in (13.0, 13.14, 13.28, 13.42):
+            self.mode.on_detection(("Victory", 0.9), now)
+        self.assertEqual(self.mode.phase, "ready")
 
     def test_other_or_weak_gestures_do_not_vanish(self):
         for name, score in (("No_Hand", 0.0), ("Hand_Detected", 0.0), ("Victory", 0.61)):
